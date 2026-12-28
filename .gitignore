@@ -1,0 +1,7 @@
+node_modules/
+dist/
+src/roots.generated.js
+.wrangler/
+.dev.vars
+.vercel/
+*.log

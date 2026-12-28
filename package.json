@@ -1,0 +1,22 @@
+{
+  "name": "alexa-internetsuche",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alexa-Skill für Internetsuche auf dem Echo Dot (Tavily + Cloudflare Worker)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "npm run build && wrangler dev --config wrangler.jsonc --port 8787"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "node-forge": "1.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "wrangler": "4.177.0"
+  }
+}
