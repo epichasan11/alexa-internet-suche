@@ -5,4 +5,3 @@ src/roots.generated.js
 .dev.vars
 .vercel/
 *.log
-.vercel
