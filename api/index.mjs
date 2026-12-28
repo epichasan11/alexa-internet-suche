@@ -12,6 +12,7 @@
 //    Worker still verifies the Alexa signature, the timestamp and the skill ID.
 //    Set ALEXA_RELAY_URL to use another target, or leave it empty to disable.
 import worker from '../src/worker.js';
+import { renderStatusPage } from '../src/page.js';
 
 const DEFAULT_RELAY_URL = 'https://alexa-internet-suche-oqeub7-preview.freebuff.site';
 const RELAY_TIMEOUT_MS = 7400;
@@ -68,6 +69,15 @@ function relayErrorResponse() {
   });
 }
 
+function isCloudflareBlock(body) {
+  try {
+    const text = new TextDecoder().decode(body);
+    return /error code:\s*\d+/i.test(text) || /cloudflare/i.test(text);
+  } catch {
+    return false;
+  }
+}
+
 async function relayAlexaRequest(request, target) {
   const headers = new Headers();
   for (const name of FORWARDED_HEADERS) {
@@ -89,9 +99,12 @@ async function relayAlexaRequest(request, target) {
     return relayErrorResponse();
   }
 
-  // 403 means Cloudflare blocked the relay (for example its bot check); 5xx means
-  // the Worker failed. Answer with speech so Alexa does not report an unreachable skill.
-  if (upstream.status === 403 || upstream.status >= 500) {
+  const body = await upstream.arrayBuffer();
+
+  // 5xx means the Worker failed. A Cloudflare block (bot check) answers 403 with
+  // "error code: ...". Both get speech so Alexa does not report an unreachable skill.
+  // Other 403 answers (for example a request for a different skill ID) pass through.
+  if (upstream.status >= 500 || (upstream.status === 403 && isCloudflareBlock(body))) {
     console.error('[vercel] relay answered with an error', { status: upstream.status });
     return relayErrorResponse();
   }
@@ -99,7 +112,7 @@ async function relayAlexaRequest(request, target) {
   const responseHeaders = new Headers({ 'cache-control': 'no-store' });
   const contentType = upstream.headers.get('content-type');
   if (contentType) responseHeaders.set('content-type', contentType);
-  return new Response(await upstream.arrayBuffer(), {
+  return new Response(body, {
     status: upstream.status,
     headers: responseHeaders,
   });
@@ -119,14 +132,20 @@ async function readRelayHealth(target) {
   }
 }
 
-// Lets the status page (GET /) render the real state of the relayed Worker for
-// the Vercel address. Only used for that page, never for search requests.
-function envFromHealth(health) {
-  return {
-    TAVILY_API_KEY: health.searchConfigured ? 'relay' : '',
-    ALEXA_SKILL_ID: health.skillIdCheck ? 'relay' : '',
-    REQUIRE_FRESH_ALEXA_CERT: health.freshCertificatesOnly ? 'true' : 'false',
+// Status page (GET /) for the Vercel address, built from the relayed Worker health.
+function statusPageResponse(origin, health) {
+  const config = {
+    searchConfigured: Boolean(health?.searchConfigured),
+    skillIdCheck: Boolean(health?.skillIdCheck),
+    freshCertificatesOnly: Boolean(health?.freshCertificatesOnly),
   };
+  return new Response(renderStatusPage(origin, config), {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+    },
+  });
 }
 
 export default {
@@ -158,7 +177,7 @@ export default {
       if (url.searchParams.get('format') === 'json') {
         return health ? jsonResponse(health) : jsonResponse({ ok: false, error: 'relay_unreachable' }, 502);
       }
-      return worker.fetch(request, health ? envFromHealth(health) : env);
+      return statusPageResponse(url.origin, health);
     }
 
     return worker.fetch(request, env);

@@ -2,7 +2,7 @@
   "name": "alexa-internetsuche",
   "version": "1.0.0",
   "private": true,
-  "description": "Alexa-Skill für Internetsuche auf dem Echo Dot (Tavily + Cloudflare Worker)",
+  "description": "Alexa-Skill für Internetsuche auf dem Echo Dot (Tavily + Vercel)",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
