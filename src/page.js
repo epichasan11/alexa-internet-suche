@@ -72,7 +72,7 @@ export function renderStatusPage(origin, config) {
     ${
       config.searchConfigured
         ? ''
-        : '<p class="warn">Der Schlüssel fehlt noch. Trage ihn in Freebuff unter Sites → Alexa Internet Suche → Secrets → Preview als <code>TAVILY_API_KEY</code> ein.</p>'
+        : '<p class="warn">Der Schlüssel fehlt noch. Trage ihn in deinen Secrets ein (Freebuff: Sites → Alexa Internet Suche → Secrets → Preview; Vercel: Settings → Environment Variables) – als <code>TAVILY_API_KEY</code>.</p>'
     }
   </div>
 
@@ -87,8 +87,8 @@ export function renderStatusPage(origin, config) {
     <h2>So einrichten</h2>
     <ol>
       <li>Auf <a href="https://app.tavily.com/home" rel="noopener noreferrer">app.tavily.com</a> kostenlos anmelden und den Schlüssel kopieren (beginnt mit <code>tvly-</code>).</li>
-      <li>In Freebuff: <strong>Sites → Alexa Internet Suche → Secrets → Preview</strong> → Name <code>TAVILY_API_KEY</code>, Wert einfügen, speichern.</li>
-      <li>In der Alexa Developer Console den Skill öffnen, die Skill-ID kopieren und als <code>ALEXA_SKILL_ID</code> ebenfalls unter Secrets → Preview speichern.</li>
+      <li>In Freebuff: <strong>Sites → Alexa Internet Suche → Secrets → Preview</strong> → Name <code>TAVILY_API_KEY</code>, Wert einfügen, speichern. (Beim Direktmodus in Vercel: <strong>Settings → Environment Variables</strong>.)</li>
+      <li>In der Alexa Developer Console den Skill öffnen, die Skill-ID kopieren und als <code>ALEXA_SKILL_ID</code> ebenfalls speichern (Freebuff-Secrets oder Vercel Environment Variables).</li>
       <li>Diese Seite neu laden. Beide Punkte müssen grün sein.</li>
       <li>In der Alexa Console unter <strong>Build → Interaction Model → JSON Editor</strong> das Modell aus <code>skill-package/interactionModels/custom/de-DE.json</code> einfügen, speichern und bauen. Dann <strong>Build → Endpoint → HTTPS</strong> mit der URL oben, Zertifikat „trusted certificate authority“, speichern.</li>
       <li>Im Tab <strong>Test</strong> auf <strong>Development</strong> stellen und testen.</li>

@@ -125,6 +125,19 @@ test('relay mode turns a Cloudflare 403 into a spoken error, not unreachable ski
   });
 });
 
+test('relay mode passes a non-Cloudflare 403 through unchanged', async () => {
+  await withEnv({}, async (setFetch) => {
+    setFetch(async () => new Response('Bad Request', { status: 403 }));
+
+    const response = await handler.fetch(
+      new Request('https://alexa-internet-suche.vercel.app/alexa', { method: 'POST', body: '{}' }),
+    );
+
+    assert.equal(response.status, 403);
+    assert.equal(await response.text(), 'Bad Request');
+  });
+});
+
 test('relay mode turns a timeout into a spoken error', async () => {
   await withEnv({}, async (setFetch) => {
     setFetch(async () => {
