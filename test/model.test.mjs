@@ -86,7 +86,7 @@ test('built-in and goodbye intents do not use the search slot', () => {
     assert.ok(!intent.slots || intent.slots.length === 0, intent.name);
     for (const sample of intent.samples || []) {
       assert.ok(!sample.includes('{query}'), intent.name);
-      assert.equal(sample, sample.toLowerCase(), intent.name);
+      assert.equal(sample, sample.toLowerCase(), sample);
     }
   }
 
