@@ -1,0 +1,142 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "internet suche",
+      "intents": [
+        {
+          "name": "SearchIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "der {query}",
+            "die {query}",
+            "das {query}",
+            "dem {query}",
+            "den {query}",
+            "des {query}",
+            "ein {query}",
+            "eine {query}",
+            "einem {query}",
+            "einen {query}",
+            "einer {query}",
+            "suche nach {query}",
+            "suche {query}",
+            "suche mal nach {query}",
+            "suche mal {query}",
+            "finde {query}",
+            "finde heraus {query}",
+            "recherchiere {query}",
+            "recherchiere nach {query}",
+            "google {query}",
+            "google nach {query}",
+            "informiere mich über {query}",
+            "informiere mich zu {query}",
+            "erzähle mir über {query}",
+            "erzähle mir etwas über {query}",
+            "erzähle mir {query}",
+            "sag mir {query}",
+            "sag mir bitte {query}",
+            "sage mir {query}",
+            "ich möchte wissen {query}",
+            "ich will wissen {query}",
+            "ich würde gerne wissen {query}",
+            "weißt du {query}",
+            "kannst du mir sagen {query}",
+            "kannst du herausfinden {query}",
+            "kannst du {query}",
+            "kann man {query}",
+            "was ist {query}",
+            "was sind {query}",
+            "was war {query}",
+            "was bedeutet {query}",
+            "was passiert {query}",
+            "was kostet {query}",
+            "was gibt es {query}",
+            "wer ist {query}",
+            "wer war {query}",
+            "wer hat {query}",
+            "wer gewann {query}",
+            "wer sind {query}",
+            "wie ist {query}",
+            "wie wird {query}",
+            "wie funktioniert {query}",
+            "wie kann man {query}",
+            "wie viele {query}",
+            "wie viel {query}",
+            "wie viel kostet {query}",
+            "wie hoch ist {query}",
+            "wie groß ist {query}",
+            "wie alt ist {query}",
+            "wie lang ist {query}",
+            "wie lange {query}",
+            "wie schwer ist {query}",
+            "wie teuer ist {query}",
+            "wie schnell ist {query}",
+            "wie spät ist {query}",
+            "wie {query}",
+            "wann {query}",
+            "wann ist {query}",
+            "wann findet {query}",
+            "wann hat {query}",
+            "wo {query}",
+            "wo ist {query}",
+            "wo liegt {query}",
+            "wo gibt es {query}",
+            "warum {query}",
+            "warum ist {query}",
+            "wieso {query}",
+            "weshalb {query}",
+            "welche {query}",
+            "welcher {query}",
+            "welches {query}",
+            "ist {query}",
+            "sind {query}",
+            "hat {query}",
+            "haben {query}",
+            "gibt es {query}"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent"
+        },
+        {
+          "name": "AMAZON.StopIntent"
+        },
+        {
+          "name": "AMAZON.CancelIntent"
+        },
+        {
+          "name": "AMAZON.FallbackIntent"
+        },
+        {
+          "name": "AMAZON.YesIntent"
+        },
+        {
+          "name": "AMAZON.NoIntent"
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent"
+        },
+        {
+          "name": "GoodbyeIntent",
+          "slots": [],
+          "samples": [
+            "tschüss",
+            "danke",
+            "danke schön",
+            "vielen dank",
+            "bis bald",
+            "auf wiedersehen",
+            "gute nacht",
+            "alles klar danke"
+          ]
+        }
+      ],
+      "types": []
+    }
+  }
+}

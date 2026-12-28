@@ -54,5 +54,5 @@ curl -s -o /dev/null -w '%{http_code}\n' -A "Java/1.8.0_392" \
 **Build → Endpoint → HTTPS**:
 
 - Default Region: `https://alexa-internet-suche.vercel.app/alexa`
-- Zertifikat: **My development endpoint has a certificate from a trusted development endpoint**
+- Zertifikat: **My development endpoint has a certificate from a trusted certificate authority**
 - **Save Endpoints**, dann Tab **Test** (Development) oder direkt zum Echo Dot: „Alexa, öffne Internet Suche“.
