@@ -6,16 +6,18 @@ Ein eigener Alexa-Skill mit dem Namen **„Internet Suche“**. Alexa sucht dami
 
 ## Status
 
-- **Der Alexa-Endpunkt läuft auf Vercel (Hobby-Tarif, kostenlos):** `https://alexa-internet-suche.vercel.app/alexa`. Vercel blockiert Alexas Anfragen nicht. Die Freebuff-Adresse (`*.freebuff.site`) war von Cloudflare gesperrt (Fehler 1010) und ist nur noch das Relais im Hintergrund.
+- **Vercel ist vorbereitet, aber noch nicht dauerhaft deployt.** Der Code für den Vercel-Endpunkt (`api/index.mjs`) ist fertig und getestet. Ein temporärer Vercel-Test-Deploy hat bestätigt, dass Vercel Alexas Anfragen nicht blockiert; die Freebuff-Adresse (`*.freebuff.site`) blockiert sie mit Cloudflare-Fehler 1010.
+- Für den dauerhaften Deploy muss sich der Besitzer einmal bei Vercel anmelden (Device-Login). Danach im Projektordner: `npx vercel --prod --yes --project alexa-internet-suche` (Vercel Hobby-Tarif, kostenlos).
+- Danach prüfen: `https://alexa-internet-suche.vercel.app/health` muss `"ok": true` liefern. Erst dann in der Alexa Console umstellen. Bis zum Deploy antwortet die Vercel-Adresse mit 404.
 - Im Relais-Modus hält der Freebuff-Preview-Worker den Tavily-Schlüssel und die Skill-ID. Vercel braucht dann keine eigenen Schlüssel. Mehr dazu in [vercel.md](vercel.md).
 - **Noch nicht geprüft:** eine echte Suche über Tavily mit Alexa und ein Test mit dem Echo Dot. Dafür in der Alexa Console die Endpunkt-URL auf Vercel umstellen und auf dem Echo Dot fragen.
 - Die Freebuff-Produktion ist nicht veröffentlicht und wird nicht gebraucht.
 
 | | URL |
 |---|---|
-| Vercel-Endpunkt (für die Alexa Console) | `https://alexa-internet-suche.vercel.app/alexa` |
-| Vercel-Statusseite | `https://alexa-internet-suche.vercel.app/` |
-| Vercel-Health (JSON) | `https://alexa-internet-suche.vercel.app/health` |
+| Vercel-Endpunkt (für die Alexa Console, nach dem Deploy) | `https://alexa-internet-suche.vercel.app/alexa` |
+| Vercel-Statusseite (nach dem Deploy) | `https://alexa-internet-suche.vercel.app/` |
+| Vercel-Health (JSON, nach dem Deploy) | `https://alexa-internet-suche.vercel.app/health` |
 | Freebuff-Preview (Relais, hält den Tavily-Schlüssel) | `https://alexa-internet-suche-oqeub7-preview.freebuff.site/` |
 | GitHub-Repo | `https://github.com/epichasan11/alexa-internet-suche` |
 
@@ -32,6 +34,16 @@ Echo Dot → Alexa → Vercel (api/index.mjs) → Freebuff-Worker (Signatur, Ski
 - `ALEXA_RELAY_URL` ändert das Relais-Ziel; ein leerer Wert schaltet das Relais ab. Weitere Worker-Variablen (nur bei Bedarf): `ANSWER_DETAIL` (`basic` oder `advanced`), `REQUIRE_FRESH_ALEXA_CERT` (`true` lehnt abgelaufene Amazon-Zertifikate ab).
 
 ## Einrichtung
+
+### 0. Vercel deployen (einmalig)
+
+Ohne Deploy liefert `https://alexa-internet-suche.vercel.app` noch 404. Nach der Anmeldung bei Vercel (Device-Login) genügt im Projektordner:
+
+```bash
+npx vercel --prod --yes --project alexa-internet-suche
+```
+
+Prüfen: `curl -s https://alexa-internet-suche.vercel.app/health` muss `"ok":true` und `"searchConfigured":true` zeigen. Hat Vercel einen anderen Projektnamen vergeben (die URL weicht ab), die echte URL in der Alexa Console und in dieser Doku einsetzen.
 
 ### 1. Alexa Console auf den Vercel-Endpunkt umstellen
 
@@ -73,7 +85,6 @@ src/
 skill-package/interactionModels/custom/de-DE.json   Alexa-Interaktionsmodell
 scripts/build.mjs    erzeugt src/roots.generated.js und dist/worker.js
 test/                Tests (node --test) inkl. echter Amazon-Zertifikatsketten
-freebuff-site.json   Freebuff-Sites-Manifest (Relais-Worker)
 vercel.md            Betrieb und Umzug auf Vercel
 ```
 
@@ -92,16 +103,16 @@ Die offizielle Amazon-URL `https://s3.amazonaws.com/echo.api/echo-api-cert.pem` 
 Voraussetzungen: Node.js ≥ 20 (getestet mit 24) und npm.
 
 ```bash
-npm ci            # Abhängigkeiten aus package-lock.json
+npm install       # Abhängigkeiten installieren
 npm run build     # Wurzeln einbetten, dist/worker.js bauen
-npm test          # baut und führt alle Tests aus (46)
+npm test          # baut und führt alle Tests aus (47)
 npm run dev       # lokaler Worker auf http://127.0.0.1:8787
 ```
 
 - Tests ohne Netz: eigene Test-PKI für gültige, abgelaufene, falsche SAN-, zukünftige und nicht vertrauenswürdige Ketten; echte Amazon-Ketten als Fixtures; dazu Tests für den Vercel-Einstiegspunkt (Direkt- und Relais-Modus).
 - Vercel baut bei jedem Deploy `node scripts/build.mjs`; `src/roots.generated.js` und `dist/` entstehen dabei und stehen nicht im Repo.
 - Deploy auf Vercel: Push auf `main` (Git-Integration) oder `npx vercel --prod`. Details in [vercel.md](vercel.md).
-- Deploy auf Freebuff Sites (Relais): Manifest `freebuff-site.json`, Site-ID in `site-id.txt`.
+- Deploy auf Freebuff Sites (Relais): Manifest `freebuff-site.json`, Site-ID in `site-id.txt` (nur lokal, nicht im GitHub-Repo).
 
 ## Fehlersuche
 
@@ -109,7 +120,7 @@ npm run dev       # lokaler Worker auf http://127.0.0.1:8787
 |---|---|
 | Alexa: „Ich kann den angeforderten Skill nicht erreichen“ | Endpoint-URL in der Alexa Console muss auf `https://alexa-internet-suche.vercel.app/alexa` zeigen, SSL-Option „trusted certificate authority“, und die Vercel-Seite muss unter `…/health` `"ok":true` liefern. Die alte Freebuff-Adresse blockiert Alexa (Cloudflare 403, Fehler 1010). |
 | Vercel-`/health` zeigt `searchConfigured:false` | Der Relais-Worker ist nicht erreichbar oder hat keinen Schlüssel. Freebuff-Preview und deren Secrets prüfen. |
-| „Der Suchdienst ist gerade nicht erreichbar“ | Vercel konnte das Relais nicht erreichen (Zeitüberschreitung, 403 oder 5xx). Kurz warten und erneut fragen; sonst Freebuff-Preview prüfen oder auf Direktmodus umstellen. |
+| „Der Suchdienst ist gerade nicht erreichbar“ | Vercel konnte das Relais nicht erreichen (Zeitüberschreitung, Cloudflare-403 oder 5xx). Kurz warten und erneut fragen; sonst Freebuff-Preview prüfen oder auf Direktmodus umstellen. |
 | „Der Suchdienst ist noch nicht eingerichtet“ | Im Direktmodus fehlt `TAVILY_API_KEY` in Vercel. |
 | „Der Suchdienst hat den API Schlüssel abgelehnt“ | Tavily-Schlüssel falsch oder widerrufen. In Freebuff-Secrets (bzw. Vercel) ersetzen. |
 | „Das Suchkontingent ist aufgebraucht“ | Monatslimit von Tavily erreicht (Free-Tier 1.000 Credits). |

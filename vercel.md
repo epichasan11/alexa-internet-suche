@@ -1,10 +1,11 @@
 # Vercel als Host für den Alexa-Skill
 
-Die Freebuff-Adresse (`*.freebuff.site`) blockiert Alexa-Anfragen mit Cloudflare-Fehler 1010. Deshalb läuft der Skill jetzt auf **Vercel (Hobby-Tarif, kostenlos)**:
+Die Freebuff-Adresse (`*.freebuff.site`) blockiert Alexa-Anfragen mit Cloudflare-Fehler 1010. Deshalb soll der Skill auf **Vercel (Hobby-Tarif, kostenlos)** laufen:
 
-- Adresse: `https://alexa-internet-suche.vercel.app` (Endpunkt `/alexa`)
+- Geplante Adresse: `https://alexa-internet-suche.vercel.app` (Endpunkt `/alexa`); noch nicht dauerhaft deployt (Vercel-Login steht aus). Bis zum Deploy antwortet die Adresse mit 404.
 - Kein Bot-Schutz vor dem Endpunkt, kein Ruhezustand, keine Kreditkarte nötig
 - Hobby ist nur für private, nicht-kommerzielle Nutzung; Vercel kann Projekte pausieren
+- Ein temporärer Vercel-Test-Deploy hat bestätigt: Alexas Java-Kennung bekommt 200/400 statt Cloudflare-403.
 
 ## Dateien im Projekt
 
@@ -32,11 +33,14 @@ Weitere Variablen:
 
 ## Deployen und aktualisieren
 
+- Erster Deploy (nach `npx vercel login`): im Projektordner `npx vercel --prod --yes --project alexa-internet-suche`.
 - Mit Git verbunden: Push auf `main` im Repo `epichasan11/alexa-internet-suche` löst einen Deploy aus.
-- Ohne Git: im Projektordner `npx vercel --prod`.
-- Nach Änderungen an `src/` immer `npm test` (46 Tests) laufen lassen.
+- Ohne Git: `npx vercel --prod`.
+- Nach Änderungen an `src/` immer `npm test` (47 Tests) laufen lassen.
 
 ## Prüfen
+
+Erst nach dem Deploy aussagekräftig (vorher antwortet die Adresse mit 404):
 
 ```bash
 curl -s https://alexa-internet-suche.vercel.app/health
